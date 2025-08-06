@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3Sig Investment Plan Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5dc;
+            font-family: Arial, sans-serif;
+        }
+        .calculator-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #f5f5dc;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .form-control {
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 8px;
+            width: 100%;
+        }
+        .slider-container {
+            margin: 10px 0;
+        }
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #007bff;
+            cursor: pointer;
+        }
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #007bff;
+            cursor: pointer;
+        }
+        .radio-group {
+            margin: 10px 0;
+        }
+        .radio-group label {
+            margin-right: 15px;
+            cursor: pointer;
+        }
+        .btn-calculate {
+            background-color: #ff8c00;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin-right: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-reset {
+            background-color: #ff8c00;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .description {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 2px;
+        }
+        .slider-value {
+            font-weight: bold;
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <h2 style="text-align: center; margin-bottom: 30px;">3Sig Investment Plan Tracker</h2>
+        
+        <form id="threeSigForm">
+            <!-- Round to Whole Share Amounts -->
+            <div class="form-group">
+                <div class="form-label">Round to Whole Share Amounts?</div>
+                <div class="radio-group">
+                    <label><input type="radio" name="roundShares" value="yes" checked> Yes</label>
+                    <label><input type="radio" name="roundShares" value="no"> No</label>
+                </div>
+            </div>
+
+            <!-- Quarterly Growth Target -->
+            <div class="form-group">
+                <div class="form-label">Quarterly Growth Target</div>
+                <div class="description">(3Sig uses 3%.)</div>
+                <div class="slider-container">
+                    <input type="range" class="slider" id="growthTarget" min="1" max="9" value="3" step="0.5">
+                    <div class="slider-value">3%</div>
+                </div>
+            </div>
+
+            <!-- Stock Fund Balance -->
+            <div class="form-group">
+                <label class="form-label">Previous Quarter's Ending Stock Balance ($)</label>
+                <input type="number" class="form-control" id="previousStockBalance" step="0.01" required placeholder="Enter the stock balance from the end of last quarter">
+            </div>
+
+            <!-- Current Stock Fund Balance -->
+            <div class="form-group">
+                <label class="form-label">Current Stock Fund Balance ($)</label>
+                <input type="number" class="form-control" id="currentStockBalance" step="0.01">
+            </div>
+
+            <!-- Bond Fund Balance -->
+            <div class="form-group">
+                <label class="form-label">Bond Fund Balance After Last Quarter's Action ($)</label>
+                <input type="number" class="form-control" id="bondBalance" step="0.01">
+            </div>
+
+            <!-- Target Capital Allocation -->
+            <div class="form-group">
+                <div class="form-label">Target Capital Allocation to Stock Fund</div>
+                <div class="description">(3Sig uses 80% for most of a person's working years.)</div>
+                <div class="slider-container">
+                    <input type="range" class="slider" id="stockAllocation" min="20" max="80" value="80" step="5">
+                    <div class="slider-value">80%</div>
+                </div>
+            </div>
+
+            <!-- New Cash Added -->
+            <div class="form-group">
+                <label class="form-label">New Cash Added to Bond Fund In Current Quarter ($)</label>
+                <input type="number" class="form-control" id="newCash" value="0" step="0.01">
+            </div>
+
+            <!-- Stock Fund Shares -->
+            <div class="form-group">
+                <label class="form-label">Stock Fund Shares Currently Owned</label>
+                <input type="number" class="form-control" id="stockShares" step="0.01">
+            </div>
+
+            <!-- Stock Fund Price -->
+            <div class="form-group">
+                <label class="form-label">Stock Fund Current Closing Price ($)</label>
+                <input type="number" class="form-control" id="stockPrice" step="0.01">
+            </div>
+
+            <!-- Bond Fund Shares -->
+            <div class="form-group">
+                <label class="form-label">Bond Fund Shares Currently Owned</label>
+                <input type="number" class="form-control" id="bondShares" step="0.01">
+            </div>
+
+            <!-- Bond Fund Price -->
+            <div class="form-group">
+                <label class="form-label">Bond Fund Current Closing Price ($)</label>
+                <input type="number" class="form-control" id="bondPrice" step="0.01">
+            </div>
+
+            <!-- Limit Price -->
+            <div class="form-group">
+                <label class="form-label">Desired Limit Price For Stock Fund Action ($)</label>
+                <div class="description">Leave blank to use the current closing price.</div>
+                <input type="number" class="form-control" id="limitPrice" step="0.01">
+            </div>
+
+            <!-- Reset Target Allocation -->
+            <div class="form-group">
+                <div class="form-label">Reset Target Allocation In Current Quarter?</div>
+                <div class="radio-group">
+                    <label><input type="radio" name="resetAllocation" value="no" checked> No</label>
+                    <label><input type="radio" name="resetAllocation" value="yes"> Yes</label>
+                </div>
+                <div class="description">(Needing to reset is rare, so your answer here will usually be "No." Choose "Yes" if your bond allocation was higher than 30 after last quarter's action.)</div>
+            </div>
+
+            <!-- Order Fill -->
+            <div class="form-group">
+                <div class="form-label">Did Stock Fund Order Fill at Desired Price Last Quarter?</div>
+                <div class="radio-group">
+                    <label><input type="radio" name="orderFilled" value="yes" checked> Yes</label>
+                    <label><input type="radio" name="orderFilled" value="no"> No</label>
+                </div>
+                <div class="description">(Limit orders don't always fill at the desired price. If your order last quarter filled at a different price, we'll catch your stock fund balance up to the correct signal line value this quarter.)</div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="text-align: center; margin-top: 30px;">
+                <button type="submit" class="btn-calculate">Calculate</button>
+                <button type="button" class="btn-reset" onclick="resetForm()">Reset Fields</button>
+            </div>
+        </form>
+
+        <!-- Results Display -->
+        <div id="results" style="display: none; margin-top: 30px;">
+            <div class="card">
+                <div class="card-header">
+                    <h5>3Sig Calculation Results</h5>
+                </div>
+                <div class="card-body" id="resultsContent">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Update slider values
+        document.getElementById('growthTarget').addEventListener('input', function() {
+            document.querySelector('#growthTarget + .slider-value').textContent = this.value + '%';
+        });
+
+        document.getElementById('stockAllocation').addEventListener('input', function() {
+            document.querySelector('#stockAllocation + .slider-value').textContent = this.value + '%';
+        });
+
+        // Form submission
+        document.getElementById('threeSigForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Validate required fields
+            const previousStockBalance = document.getElementById('previousStockBalance').value;
+            if (!previousStockBalance || previousStockBalance <= 0) {
+                alert('Please enter the Previous Quarter\'s Ending Stock Balance. This is required for the signal line calculation.');
+                return;
+            }
+            
+            const formData = {
+                roundShares: document.querySelector('input[name="roundShares"]:checked').value,
+                growthTarget: parseFloat(document.getElementById('growthTarget').value),
+                previousStockBalance: parseFloat(document.getElementById('previousStockBalance').value) || 0,
+                currentStockBalance: parseFloat(document.getElementById('currentStockBalance').value) || 0,
+                bondBalance: parseFloat(document.getElementById('bondBalance').value) || 0,
+                stockAllocation: parseFloat(document.getElementById('stockAllocation').value),
+                newCash: parseFloat(document.getElementById('newCash').value) || 0,
+                stockShares: parseFloat(document.getElementById('stockShares').value) || 0,
+                stockPrice: parseFloat(document.getElementById('stockPrice').value) || 0,
+                bondShares: parseFloat(document.getElementById('bondShares').value) || 0,
+                bondPrice: parseFloat(document.getElementById('bondPrice').value) || 0,
+                limitPrice: parseFloat(document.getElementById('limitPrice').value) || 0,
+                resetAllocation: document.querySelector('input[name="resetAllocation"]:checked').value,
+                orderFilled: document.querySelector('input[name="orderFilled"]:checked').value
+            };
+
+            try {
+                const response = await fetch('/calculate_3sig', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    displayResults(result.calculation);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error calculating 3Sig values');
+            }
+        });
+
+        function displayResults(calculation) {
+            const resultsDiv = document.getElementById('resultsContent');
+            resultsDiv.innerHTML = `
+                <div class="alert alert-info">
+                    <h6>Signal Line: $${calculation.signalLine.toLocaleString()}</h6>
+                    <p><strong>Action:</strong> ${calculation.action}</p>
+                    ${calculation.action === 'BUY' ? `<p><strong>Buy:</strong> ${calculation.sharesToBuy} stock shares at $${calculation.stockPrice}</p>` : ''}
+                    ${calculation.action === 'SELL' ? `<p><strong>Sell:</strong> ${calculation.sharesToSell} stock shares at $${calculation.stockPrice}</p>` : ''}
+                    <p><strong>Ending Stock Balance:</strong> $${calculation.endingStockBalance.toLocaleString()}</p>
+                    <p><strong>Ending Bond Balance:</strong> $${calculation.endingBondBalance.toLocaleString()}</p>
+                    <p><strong>Total Portfolio Value:</strong> $${calculation.totalValue.toLocaleString()}</p>
+                    <p><strong>Bond Allocation:</strong> ${calculation.bondAllocation.toFixed(1)}%</p>
+                </div>
+            `;
+            
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function resetForm() {
+            document.getElementById('threeSigForm').reset();
+            document.getElementById('growthTarget').value = 3;
+            document.getElementById('stockAllocation').value = 80;
+            document.querySelector('#growthTarget + .slider-value').textContent = '3%';
+            document.querySelector('#stockAllocation + .slider-value').textContent = '80%';
+            document.getElementById('results').style.display = 'none';
+        }
+    </script>
+</body>
+</html> 

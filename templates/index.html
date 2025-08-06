@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>9Sig Investment Plan Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container-fluid {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-width: calc(100% - 40px);
+            width: calc(100% - 40px);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .form-control {
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 8px;
+            width: 100%;
+        }
+        .slider-container {
+            margin: 10px 0;
+        }
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #007bff;
+            cursor: pointer;
+        }
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #007bff;
+            cursor: pointer;
+        }
+        .radio-group {
+            margin: 10px 0;
+        }
+        .radio-group label {
+            margin-right: 15px;
+            cursor: pointer;
+        }
+        .btn-calculate {
+            background-color: #ff8c00;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin-right: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-reset {
+            background-color: #ff8c00;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .description {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 2px;
+        }
+        .slider-value {
+            font-weight: bold;
+            color: #007bff;
+        }
+        .table-container {
+            margin-top: 30px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+            max-width: 100%;
+            width: 100%;
+        }
+        
+        .table {
+            font-size: 0.9rem;
+            width: 100%;
+            min-width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th, .table td {
+            padding: 8px 4px;
+            white-space: nowrap;
+            border: 1px solid #dee2e6;
+            text-align: center;
+        }
+        
+        .table th {
+            font-size: 0.85rem;
+            font-weight: bold;
+            background-color: #343a40;
+            color: white;
+            border: 1px solid #495057;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .table td {
+            font-size: 0.85rem;
+            vertical-align: middle;
+        }
+        
+        .table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .table tbody tr:hover {
+            background-color: #e9ecef;
+        }
+        .performance-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .performance-table th,
+        .performance-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+        .performance-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        .action-buy { color: green; font-weight: bold; }
+        .action-sell { color: red; font-weight: bold; }
+        .action-hold { color: orange; font-weight: bold; }
+        .tqqq-drop { background-color: #fff3cd; }
+        .sell-ignored { background-color: #f8d7da; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="alert alert-info" role="alert">
+                    <strong>💾 Data Persistence:</strong> All your quarterly data is automatically saved to your computer and will persist between browser sessions. Your data is stored locally in your browser.
+                </div>
+                <h1 class="text-center mb-4">📊 9Sig Investment Plan Tracker</h1>
+                
+                <!-- Performance Summary -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h4 class="mb-0">📈 Current Performance Summary</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="text-center">
+                                            <h5 class="text-muted">Total Invested</h5>
+                                            <h3 class="text-primary" id="totalInvested">$0</h3>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-center">
+                                            <h5 class="text-muted">Stock Value</h5>
+                                            <h3 class="text-success" id="stockValue">$0</h3>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-center">
+                                            <h5 class="text-muted">Bond Value</h5>
+                                            <h3 class="text-info" id="bondValue">$0</h3>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-center">
+                                            <h5 class="text-muted">Portfolio Value</h5>
+                                            <h3 class="text-dark" id="portfolioValue">$0</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-md-4">
+                                        <div class="text-center">
+                                            <h5 class="text-muted">Total Growth</h5>
+                                            <h4 class="text-success" id="totalGrowth">0%</h4>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-center">
+                                            <h5 class="text-muted">CAGR</h5>
+                                            <h4 class="text-primary" id="cagr">0%</h4>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-center">
+                                            <h5 class="text-muted">Quarters Tracked</h5>
+                                            <h4 class="text-secondary" id="quartersCount">0</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Input Form -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Add New Quarter</h5>
+            </div>
+            <div class="card-body">
+                <form id="quarterForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Quarter</label>
+                                <input type="text" class="form-control" id="quarter" placeholder="e.g., Q1 2024" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">TQQQ Price</label>
+                                <input type="number" class="form-control" id="tqqqPrice" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Bond Fund Price</label>
+                                <input type="number" class="form-control" id="bondPrice" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Quarterly Contribution</label>
+                                <input type="number" class="form-control" id="quarterlyContribution" value="0" step="0.01">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Growth Target (%)</label>
+                                <div class="slider-container">
+                                    <input type="range" class="slider" id="growthTarget" min="1" max="15" value="9" step="0.5">
+                                    <div class="slider-value">9%</div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="stockSharesBefore" class="form-label">Stock Shares Before Action:</label>
+                                <input type="number" class="form-control" id="stockSharesBefore" name="stock_shares_before" step="0.01" required>
+                                <small class="text-muted">Auto-filled from last quarter, but you can edit</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="bondSharesBefore" class="form-label">Bond Shares Before Action:</label>
+                                <input type="number" class="form-control" id="bondSharesBefore" name="bond_shares_before" step="0.01" required>
+                                <small class="text-muted">Auto-filled from last quarter, but you can edit</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="stockBalanceBefore" class="form-label">Stock Balance Before Action:</label>
+                                <input type="number" class="form-control" id="stockBalanceBefore" name="stock_balance_before" step="0.01" required>
+                                <small class="text-muted">Auto-filled from last quarter, but you can edit</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="bondBalanceBefore" class="form-label">Bond Balance Before Action:</label>
+                                <input type="number" class="form-control" id="bondBalanceBefore" name="bond_balance_before" step="0.01" required>
+                                <small class="text-muted">Auto-filled from last quarter, but you can edit</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Limit Price (Optional)</label>
+                                <input type="number" class="form-control" id="limitPrice" step="0.01" placeholder="Leave blank to use current price">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Reset Allocation?</label>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="resetAllocation" value="no" checked> No</label>
+                                    <label><input type="radio" name="resetAllocation" value="yes"> Yes</label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Order Filled Last Quarter?</label>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="orderFilled" value="yes" checked> Yes</label>
+                                    <label><input type="radio" name="orderFilled" value="no"> No</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button type="submit" class="btn-calculate">Add Quarter</button>
+                        <button type="button" class="btn-reset" onclick="resetForm()">Reset Form</button>
+                        <button type="button" class="btn btn-danger" onclick="resetData()">Reset All Data</button>
+                        <button type="button" class="btn btn-info" onclick="window.location.href='/projection'">📈 View Projection Graph</button>
+                        <button type="button" class="btn btn-success" onclick="exportData()">📤 Export Data</button>
+                        <button type="button" class="btn btn-warning" onclick="document.getElementById('importFile').click()">📥 Import Data</button>
+                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('debugFile').click()">🔍 Debug File</button>
+                        <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(this)">
+                        <input type="file" id="debugFile" accept=".json" style="display: none;" onchange="debugFile(this)">
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Performance Table -->
+        <div class="table-container">
+            <h4>Quarterly Performance</h4>
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th rowspan="2">Quarter</th>
+                        <th colspan="2">Prices</th>
+                        <th rowspan="2">Contribution</th>
+                        <th rowspan="2">Extra Cash</th>
+                        <th colspan="2">Shares Before</th>
+                        <th colspan="2">Balance Before</th>
+                        <th rowspan="2">Signal Line</th>
+                        <th colspan="2">Action</th>
+                        <th colspan="2">Ending Shares</th>
+                        <th colspan="2">Ending Balance</th>
+                        <th rowspan="2">Total Balance</th>
+                        <th rowspan="2">Bond %</th>
+                        <th rowspan="2">TQQQ Drop</th>
+                        <th rowspan="2">Notes</th>
+                        <th rowspan="2">Actions</th>
+                    </tr>
+                    <tr>
+                        <th>TQQQ</th>
+                        <th>Bond</th>
+                        <th>Stock</th>
+                        <th>Bond</th>
+                        <th>Stock</th>
+                        <th>Bond</th>
+                        <th>Type</th>
+                        <th>Shares</th>
+                        <th>Stock</th>
+                        <th>Bond</th>
+                        <th>Stock</th>
+                        <th>Bond</th>
+                    </tr>
+                </thead>
+                <tbody id="quartersTableBody">
+                    <!-- Data will be populated here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Update slider values
+        document.getElementById('growthTarget').addEventListener('input', function() {
+            document.querySelector('#growthTarget + .slider-value').textContent = this.value + '%';
+        });
+
+        // Form submission
+        document.getElementById('quarterForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                quarter: document.getElementById('quarter').value,
+                tqqq_price: parseFloat(document.getElementById('tqqqPrice').value) || 0,
+                bond_price: parseFloat(document.getElementById('bondPrice').value) || 0,
+                quarterly_contribution: parseFloat(document.getElementById('quarterlyContribution').value) || 0,
+                growth_target: parseFloat(document.getElementById('growthTarget').value),
+                stock_shares_before: parseFloat(document.getElementById('stockSharesBefore').value) || 0,
+                bond_shares_before: parseFloat(document.getElementById('bondSharesBefore').value) || 0,
+                stock_balance_before: parseFloat(document.getElementById('stockBalanceBefore').value) || 0,
+                bond_balance_before: parseFloat(document.getElementById('bondBalanceBefore').value) || 0,
+                limit_price: parseFloat(document.getElementById('limitPrice').value) || 0,
+                reset_allocation: document.querySelector('input[name="resetAllocation"]:checked').value,
+                order_filled: document.querySelector('input[name="orderFilled"]:checked').value
+            };
+
+            try {
+                const response = await fetch('/add_quarter', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                
+                // Handle negative bond balance scenario
+                if (!result.success && result.error === 'negative_bond_balance') {
+                    const userChoice = await handleNegativeBondBalance(result);
+                    if (userChoice) {
+                        // User made a choice, handle it
+                        const handleResponse = await fetch('/handle_negative_bond', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                quarter_data: formData,
+                                choice: userChoice.choice,
+                                additional_cash: userChoice.additional_cash || 0
+                            })
+                        });
+                        
+                        const handleResult = await handleResponse.json();
+                        if (handleResult.success) {
+                            updatePerformanceTable(handleResult.all_quarters);
+                            document.getElementById('quarterForm').reset();
+                            document.getElementById('growthTarget').value = 9;
+                            document.querySelector('#growthTarget + .slider-value').textContent = '9%';
+                            alert('Quarter added successfully!');
+                            setTimeout(autoFillForm, 100);
+                        } else {
+                            alert('Error: ' + (handleResult.error || 'Unknown error occurred'));
+                        }
+                    }
+                    return;
+                }
+                
+                if (result.success) {
+                    updatePerformanceTable(result.all_quarters);
+                    document.getElementById('quarterForm').reset();
+                    document.getElementById('growthTarget').value = 9;
+                    document.querySelector('#growthTarget + .slider-value').textContent = '9%';
+                    alert('Quarter added successfully!');
+                    setTimeout(autoFillForm, 100);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error adding quarter');
+            }
+        });
+
+        // Handle negative bond balance prompt
+        async function handleNegativeBondBalance(result) {
+            const negativeAmount = result.negative_amount;
+            const maxAffordableShares = result.max_affordable_shares;
+            
+            const choice = await new Promise((resolve) => {
+                const dialog = document.createElement('div');
+                dialog.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0,0,0,0.5);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 1000;
+                `;
+                
+                dialog.innerHTML = `
+                    <div style="background: white; padding: 30px; border-radius: 10px; max-width: 500px; width: 90%;">
+                        <h3 style="color: #dc3545; margin-bottom: 20px;">⚠️ Negative Bond Balance Detected</h3>
+                        <p style="margin-bottom: 20px;">
+                            This action would result in a <strong>negative bond balance of $${negativeAmount.toFixed(2)}</strong>.
+                        </p>
+                        <p style="margin-bottom: 20px;">
+                            Maximum shares you can afford without going negative: <strong>${maxAffordableShares}</strong>
+                        </p>
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 10px;">
+                                <input type="radio" name="choice" value="add_cash" checked> Add cash to bond balance
+                            </label>
+                            <label style="display: block; margin-bottom: 10px;">
+                                <input type="radio" name="choice" value="reduce_buy"> Reduce buy amount to what we can afford
+                            </label>
+                        </div>
+                        <div id="cashInput" style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 5px;">Amount to add (minimum $${negativeAmount.toFixed(2)}):</label>
+                            <input type="number" id="additionalCash" value="${negativeAmount.toFixed(2)}" min="${negativeAmount.toFixed(2)}" step="0.01" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                        </div>
+                        <div style="text-align: right;">
+                            <button onclick="handleNegativeBondCancel(this);" style="margin-right: 10px; padding: 8px 16px; border: 1px solid #ccc; background: #f8f9fa; border-radius: 4px;">Cancel</button>
+                            <button onclick="handleNegativeBondChoice(this);" style="padding: 8px 16px; background: #007bff; color: white; border: none; border-radius: 4px;">Continue</button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(dialog);
+                
+                // Handle radio button changes
+                const radioButtons = dialog.querySelectorAll('input[name="choice"]');
+                const cashInput = dialog.querySelector('#cashInput');
+                
+                radioButtons.forEach(radio => {
+                    radio.addEventListener('change', function() {
+                        if (this.value === 'add_cash') {
+                            cashInput.style.display = 'block';
+                        } else {
+                            cashInput.style.display = 'none';
+                        }
+                    });
+                });
+                
+                // Global function to handle choice
+                window.handleNegativeBondChoice = function(button) {
+                    const choice = dialog.querySelector('input[name="choice"]:checked').value;
+                    const additionalCash = choice === 'add_cash' ? parseFloat(dialog.querySelector('#additionalCash').value) : 0;
+                    
+                    dialog.remove();
+                    resolve({ choice, additional_cash: additionalCash });
+                };
+                
+                // Global function to handle cancel
+                window.handleNegativeBondCancel = function(button) {
+                    dialog.remove();
+                    resolve(null);
+                };
+            });
+            
+            return choice;
+        }
+
+        // Update performance summary
+        function updatePerformanceSummary(quarters) {
+            if (quarters.length === 0) return;
+            
+            const lastQuarter = quarters[quarters.length - 1];
+            const firstQuarter = quarters[0];
+            
+            // Current values
+            const stockValue = lastQuarter.ending_stock_balance;
+            const bondValue = lastQuarter.ending_bond_balance;
+            const portfolioValue = lastQuarter.total_balance;
+            
+            // Calculate total invested (sum of all contributions and extra cash)
+            let totalInvested = 0;
+            let totalExtraCash = 0;
+            
+            quarters.forEach(q => {
+                totalInvested += q.quarterly_contribution;
+                if (q.extra_cash) {
+                    totalExtraCash += q.extra_cash;
+                }
+            });
+            
+            totalInvested += totalExtraCash;
+            
+            // Calculate growth
+            const totalGrowth = totalInvested > 0 ? ((portfolioValue - totalInvested) / totalInvested * 100) : 0;
+            
+            // Calculate CAGR
+            const startDate = new Date(firstQuarter.quarter.split(' ')[1] + '-01-01');
+            const endDate = new Date(lastQuarter.quarter.split(' ')[1] + '-01-01');
+            const years = (endDate - startDate) / (1000 * 60 * 60 * 24 * 365.25);
+            const cagr = years > 0 ? (Math.pow(portfolioValue / totalInvested, 1/years) - 1) * 100 : 0;
+            
+            // Update display
+            document.getElementById('totalInvested').textContent = `$${totalInvested.toLocaleString()}`;
+            document.getElementById('stockValue').textContent = `$${stockValue.toLocaleString()}`;
+            document.getElementById('bondValue').textContent = `$${bondValue.toLocaleString()}`;
+            document.getElementById('portfolioValue').textContent = `$${portfolioValue.toLocaleString()}`;
+            document.getElementById('totalGrowth').textContent = `${totalGrowth.toFixed(1)}%`;
+            document.getElementById('cagr').textContent = `${cagr.toFixed(1)}%`;
+            document.getElementById('quartersCount').textContent = quarters.length;
+        }
+
+        function updatePerformanceTable(quarters) {
+            const tbody = document.getElementById('quartersTableBody');
+            tbody.innerHTML = '';
+            
+            quarters.forEach(quarter => {
+                const row = document.createElement('tr');
+                
+                // Determine action class for coloring
+                let actionClass = '';
+                if (quarter.action === 'BUY') {
+                    actionClass = 'table-success';
+                } else if (quarter.action === 'SELL') {
+                    actionClass = 'table-danger';
+                } else {
+                    actionClass = 'table-warning';
+                }
+                
+                // Highlight current portfolio values
+                const totalBalanceClass = 'fw-bold text-primary';
+                const bondBalanceClass = 'fw-bold text-info';
+                const stockBalanceClass = 'fw-bold text-success';
+                
+                row.innerHTML = `
+                        <td>${quarter.quarter}</td>
+                        <td>$${quarter.tqqq_price.toFixed(2)}</td>
+                        <td>$${quarter.bond_price.toFixed(2)}</td>
+                        <td>$${quarter.quarterly_contribution.toFixed(0)}</td>
+                        <td>$${quarter.extra_cash.toFixed(2)}</td>
+                        <td>${quarter.stock_shares_before.toFixed(0)}</td>
+                        <td>${quarter.bond_shares_before.toFixed(0)}</td>
+                        <td>$${quarter.stock_balance_before.toFixed(2)}</td>
+                        <td>$${quarter.bond_balance_before.toFixed(2)}</td>
+                        <td>$${quarter.signal_line.toFixed(2)}</td>
+                        <td class="${actionClass} fw-bold">${quarter.action}</td>
+                        <td class="fw-bold">${quarter.shares.toFixed(0)}</td>
+                        <td>${quarter.ending_stock_shares.toFixed(0)}</td>
+                        <td>${quarter.ending_bond_shares.toFixed(0)}</td>
+                        <td class="${stockBalanceClass}">$${quarter.ending_stock_balance.toFixed(2)}</td>
+                        <td class="${bondBalanceClass}">$${quarter.ending_bond_balance.toFixed(2)}</td>
+                        <td class="${totalBalanceClass}">$${quarter.total_balance.toFixed(2)}</td>
+                        <td>${quarter.bond_percentage.toFixed(1)}%</td>
+                        <td class="${quarter.tqqq_drop === 'Yes' ? 'text-danger fw-bold' : ''}">${quarter.tqqq_drop}</td>
+                        <td class="${quarter.portfolio_note ? 'text-warning fw-bold' : ''}">${quarter.portfolio_note || ''}</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-danger" onclick="deleteQuarter('${quarter.quarter}')">Delete</button>
+                        </td>
+                    `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('quarterForm').reset();
+            document.getElementById('growthTarget').value = 9;
+            document.querySelector('#growthTarget + .slider-value').textContent = '9%';
+        }
+
+        async function resetData() {
+            if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
+                try {
+                    const response = await fetch('/reset_data', {
+                        method: 'POST'
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        document.getElementById('quartersTableBody').innerHTML = '';
+                        alert('All data reset successfully');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error resetting data');
+                }
+            }
+        }
+
+        // Load existing data on page load
+        window.addEventListener('load', async function() {
+            try {
+                const response = await fetch('/get_quarters');
+                const quarters = await response.json();
+                if (quarters.length > 0) {
+                    updatePerformanceTable(quarters);
+                    updatePerformanceSummary(quarters); // Call updatePerformanceSummary here
+                }
+            } catch (error) {
+                console.error('Error loading quarters:', error);
+            }
+        });
+
+        // Auto-fill form with last quarter's data
+        async function autoFillForm() {
+            try {
+                const response = await fetch('/get_last_quarter');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const data = result.data;
+                    document.getElementById('stockSharesBefore').value = data.stock_shares_before;
+                    document.getElementById('bondSharesBefore').value = data.bond_shares_before;
+                    document.getElementById('stockBalanceBefore').value = data.stock_balance_before;
+                    document.getElementById('bondBalanceBefore').value = data.bond_balance_before;
+                }
+            } catch (error) {
+                console.error('Error auto-filling form:', error);
+            }
+        }
+
+        // Export data function
+        async function exportData() {
+            try {
+                const response = await fetch('/export_data');
+                const blob = await response.blob();
+                
+                // Create download link
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = '9sig_portfolio_data.json';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                
+                alert('Data exported successfully!');
+            } catch (error) {
+                console.error('Error exporting data:', error);
+                alert('Error exporting data');
+            }
+        }
+
+        // Import data function
+        async function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('/import_data', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert(result.message);
+                    updatePerformanceTable(result.all_quarters);
+                    updatePerformanceSummary(result.all_quarters); // Call updatePerformanceSummary here
+                    setTimeout(autoFillForm, 100);
+                } else {
+                    alert('Error importing data: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error importing data:', error);
+                alert('Error importing data');
+            }
+            
+            // Reset file input
+            input.value = '';
+        }
+
+        // Load quarters and auto-fill form when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadQuarters();
+            autoFillForm();
+        });
+
+        async function deleteQuarter(quarterName) {
+            if (confirm('Are you sure you want to delete this quarter? This action cannot be undone.')) {
+                try {
+                    const response = await fetch('/delete_quarter', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ quarter: quarterName })
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        alert('Quarter deleted successfully!');
+                        updatePerformanceTable(result.all_quarters);
+                        updatePerformanceSummary(result.all_quarters); // Call updatePerformanceSummary here
+                        // Re-auto-fill form after deletion
+                        setTimeout(autoFillForm, 100);
+                    } else {
+                        alert('Error deleting quarter: ' + result.error);
+                    }
+                } catch (error) {
+                    console.error('Error deleting quarter:', error);
+                    alert('Error deleting quarter');
+                }
+            }
+        }
+    </script>
+</body>
+</html> 
